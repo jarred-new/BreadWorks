@@ -1,0 +1,45 @@
+<VerseCard>:
+    orientation: "vertical"
+    padding: 24
+    spacing: 12
+    
+    Label:
+        text: root.verse
+        text_size: self.size
+        halign: "center"
+        valign: "middle"
+    
+    Label:
+        text: root.reference
+        size_hint_y: None
+        height: "40dp"
+        bold: True
+
+MainLayout:
+    orientation: "vertical"
+    padding: 24
+    spacing: 16
+          
+    Carousel:
+        halign: "center"
+        valign: "middle"
+        direction: "right"
+        loop: True
+        
+        VerseCard:
+            verse: "Be still, and know that I am God."
+            reference: "Psalm 46:10"
+        
+        VerseCard:
+            verse: "The Lord is my shepherd."
+            reference: "Psalm 23:1"
+        
+        VerseCard:
+            verse: "I can do all things through Christ."
+            reference: "Philippians 4:13"      
+
+    Button:
+        text: "Tap me"
+        size_hint_y: None
+        height: "48dp"
+        on_press: app.on_button_press()
