@@ -131,11 +131,7 @@ jobs:
         uses: android-actions/setup-android@v3
         with:
           accept-android-sdk-licenses: true
-          packages: |
-            cmdline-tools;latest
-            platform-tools
-            platforms;android-35
-            build-tools;35.0.0
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
 
       # Configure Buildozer SDK
       - name: Configure Buildozer SDK
@@ -148,27 +144,32 @@ jobs:
 
           echo "Android SDK: $SDK"
 
-          # Verify installed packages
+          # Verify Android SDK packages
           test -d "$SDK/platforms/android-35"
           test -d "$SDK/build-tools/35.0.0"
           test -x "$SDK/build-tools/35.0.0/aidl"
 
-          # Create Buildozer SDK directory
-          mkdir -p "$HOME/.buildozer/android/platform"
+          # Locate the installed sdkmanager
+          SDKMANAGER="$(find "$SDK/cmdline-tools" \
+            -type f -name sdkmanager | sort -V | tail -n 1)"
 
-          # Point Buildozer to the installed SDK
+          if [ -z "$SDKMANAGER" ]; then
+            echo "ERROR: sdkmanager not found"
+            exit 1
+          fi
+
+          echo "Using sdkmanager: $SDKMANAGER"
+
+          # Configure Buildozer SDK path
+          mkdir -p "$HOME/.buildozer/android/platform"
           ln -sfn "$SDK" "$BUILDOZER_SDK"
 
-          # Provide the legacy sdkmanager path
+          # Provide Buildozer's legacy sdkmanager path
           mkdir -p "$SDK/tools/bin"
+          ln -sfn "$SDKMANAGER" "$SDK/tools/bin/sdkmanager"
 
-          ln -sfn \
-            "$SDK/cmdline-tools/latest/bin/sdkmanager" \
-            "$SDK/tools/bin/sdkmanager"
-
-          # Verify AIDL
+          # Verify AIDL executable
           echo "Checking AIDL..."
-
           "$SDK/build-tools/35.0.0/aidl" || {
             STATUS=$?
             if [ "$STATUS" -ne 1 ]; then
@@ -178,11 +179,10 @@ jobs:
 
           echo "AIDL is installed."
 
-          # Display SDK information
           echo "Installed Build Tools:"
           ls -la "$SDK/build-tools"
 
-          echo "Installed platforms:"
+          echo "Installed Android platforms:"
           ls -la "$SDK/platforms"
 
       # Build APK
