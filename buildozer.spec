@@ -30,8 +30,9 @@ android.entrypoint = org.kivy.android.PythonActivity
 
 android.permissions = INTERNET
 
-p4a.bootstrap = develop
-
+# Python-for-Android configuration
+p4a.bootstrap = sdl2
+p4a.branch = develop
 
 [buildozer]
 
