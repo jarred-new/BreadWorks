@@ -188,9 +188,9 @@ jobs:
       # Initialize Buildozer / download p4a
       # ==========================================================
 
-      - name: Check python-for-android
-        run: |
-          buildozer android p4a -- --help
+      #- name: Check python-for-android
+      #  run: |
+      #    buildozer android p4a -- --help
 
 
       # ==========================================================
