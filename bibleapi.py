@@ -2,9 +2,11 @@ import requests
 
 class BibleApiClient:
     def __init__(self):
-        self.book = "John" # default book
+        # defaults
+        self.book = "John"
         self.chapter = 3
         self.verse = 16
+        self.translation = "kjv"
         
     def set_book(self, selected_book):
         if not selected_book == str:
@@ -24,9 +26,16 @@ class BibleApiClient:
         else:
             raise ValueError("Not a Valid string for verse")
             
+    def set_trans(self, selected_trans):
+        if isinstance(selected_trans, str):
+            self.translation = selected_trans
+        else:
+            raise ValueError("Not a Valid string for translation")
+                    
+            
     def get_reference(self):
         bible_ref_grabber = requests.get(
-            url=f"https://bible-api.com/{self.book}%20{self.chapter}:{self.verse}"
+            url=f"https://bible-api.com/{self.book}+{self.chapter}:{self.verse}?translation={self.translation}"
         )
         
         bible_ref_json = bible_ref_grabber.json()
@@ -35,7 +44,7 @@ class BibleApiClient:
             
     def get_text(self):
         bible_text_grabber = requests.get(
-            url=f"https://bible-api.com/{self.book}%20{self.chapter}:{self.verse}"
+            url=f"https://bible-api.com/{self.book}+{self.chapter}:{self.verse}?translation={self.translation}"
         )
         
         bible_text_json = bible_text_grabber.json()

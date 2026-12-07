@@ -1,19 +1,16 @@
-
 from kivy.app import App
 from kivy.lang import Builder
 from kivy.properties import StringProperty
 from kivy.uix.boxlayout import BoxLayout
 
 import bibleapi
-
+import bible_database
 
 class VerseCard(BoxLayout):
     verse = StringProperty("")
     reference = StringProperty("")
 
-
 class MainLayout(BoxLayout):
-
     def on_kv_post(self, base_widget):
         self.change_b1()
         self.change_b2()
@@ -62,13 +59,11 @@ class MainLayout(BoxLayout):
             b3_card.reference = b3_ref
 
 class BreadWorksApp(App):
-
     def build(self):
         return Builder.load_file("main.kv")
 
     def on_button_press(self):
         print("Kivy button tapped!")
-
 
 if __name__ == "__main__":
     BreadWorksApp().run()
