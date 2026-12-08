@@ -7,6 +7,8 @@ from kivy.uix.carousel import Carousel
 import bibleapi
 import bible_database
 
+from requests import ConnectionError
+
 class VerseCard(BoxLayout):
     verse = StringProperty("")
     reference = StringProperty("")
@@ -20,13 +22,18 @@ class MainLayout(BoxLayout):
     def change_b1(self):
         b1_api = bibleapi.BibleApiClient()
 
-        # Get verse and reference
-        b1_ref = b1_api.get_reference()
-        b1_text = b1_api.get_text()
-
         # Find the first VerseCard
         b1_card = self.ids.get("b1")
-
+        
+        # Get verse and reference
+        try:
+            b1_ref = b1_api.get_reference()
+            b1_text = b1_api.get_text()
+        except ConnectionError():
+            b1_card.verse = "No WiFi/Mobile Data Connection"
+            b1_card.reference = "Please restart the app to try again..."
+            #return
+            
         if b1_card:
             b1_card.verse = b1_text
             b1_card.reference = b1_ref
@@ -34,12 +41,17 @@ class MainLayout(BoxLayout):
     def change_b2(self):
         b2_api = bibleapi.BibleApiClient()
 
-        # Get verse and reference
-        b2_ref = b2_api.get_reference()
-        b2_text = b2_api.get_text()
-
         # Find the first VerseCard
         b2_card = self.ids.get("b2")
+        
+        # Get verse and reference
+        try:
+            b2_ref = b2_api.get_reference()
+            b2_text = b2_api.get_text()
+        except ConnectionError():
+            b2_card.verse = "No WiFi/Mobile Data Connection"
+            b2_card.reference = "Please restart the app to try again..."
+            #return
 
         if b2_card:
             b2_card.verse = b2_text
@@ -48,13 +60,18 @@ class MainLayout(BoxLayout):
     def change_b3(self):
         b3_api = bibleapi.BibleApiClient()
 
-        # Get verse and reference
-        b3_ref = b3_api.get_reference()
-        b3_text = b3_api.get_text()
-
         # Find the first VerseCard
         b3_card = self.ids.get("b3")
-
+        
+        # Get verse and reference
+        try:
+            b3_ref = b3_api.get_reference()
+            b3_text = b3_api.get_text()
+        except ConnectionError():
+            b3_card.verse = "No WiFi/Mobile Data Connection"
+            b3_card.reference = "Please restart the app to try again..."
+            #return
+            
         if b3_card:
             b3_card.verse = b3_text
             b3_card.reference = b3_ref
