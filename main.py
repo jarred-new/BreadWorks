@@ -12,16 +12,7 @@ from requests import ConnectionError
 class VerseCard(BoxLayout):
     verse = StringProperty("")
     reference = StringProperty("")
-    img_src = StringProperty("https://picsum.photos/seed/picsum/200/300")
 
-    def on_kv_post(self, base_widget):
-        global img_src
-        
-        floater = self.ids.get("floater")
-        card_width = floater.width
-        card_height = floater.height
-        img_src = StringProperty(f"https://picsum.photos/seed/picsum/{card_width}/{card_height}")
-    
 class MainLayout(BoxLayout):
     def on_kv_post(self, base_widget):
         self.change_b1()
