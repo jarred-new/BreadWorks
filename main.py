@@ -12,6 +12,7 @@ from requests import ConnectionError
 class VerseCard(BoxLayout):
     verse = StringProperty("")
     reference = StringProperty("")
+    src = StringProperty("")
 
 class MainLayout(BoxLayout):
     def on_kv_post(self, base_widget):
@@ -35,8 +36,16 @@ class MainLayout(BoxLayout):
             #return
             
         if b1_card:
+            # Get Layout Width/Height
+            w = int(b1_card.size[0])
+            h = int(b1_card.size[1])
+            print(f"B1 Width: {w}")
+            print(f"B1 Height: {h}")
+            
             b1_card.verse = b1_text
             b1_card.reference = b1_ref
+            
+            b1_card.src = f"https://picsum.photos/seed/picsum/{w}/{h}"
             
     def change_b2(self):
         b2_api = bibleapi.BibleApiClient()
@@ -54,8 +63,16 @@ class MainLayout(BoxLayout):
             #return
 
         if b2_card:
+            # Get Layout Width/Height
+            w = int(b2_card.size[0])
+            h = int(b2_card.size[1])
+            print(f"B2 Width: {w}")
+            print(f"B2 Height: {h}")
+            
             b2_card.verse = b2_text
             b2_card.reference = b2_ref
+            
+            b2_card.src = f"https://picsum.photos/seed/picsum/{w}/{h}"
             
     def change_b3(self):
         b3_api = bibleapi.BibleApiClient()
@@ -73,13 +90,21 @@ class MainLayout(BoxLayout):
             #return
             
         if b3_card:
+            # Get Layout Width/Height
+            w = int(b3_card.size[0])
+            h = int(b3_card.size[1])
+            print(f"B3 Width: {w}")
+            print(f"B3 Height: {h}")
+            
             b3_card.verse = b3_text
             b3_card.reference = b3_ref
+            
+            b3_card.src = f"https://picsum.photos/seed/picsum/{w}/{h}"
 
 class BreadWorksApp(App):
     def build(self):
         return Builder.load_file("main.kv")
-
+        
     def on_button_press(self):
         print("Kivy button tapped!")
 
