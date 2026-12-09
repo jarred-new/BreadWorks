@@ -1,34 +1,50 @@
 <VerseCard>:
     orientation: "vertical"
-    padding: 24
-    spacing: 12
-    
+    padding: 0
+    spacing: 0
+
     FloatLayout:
-    	size_hint_y: None
-        height: 500
-    	AsyncImage:
-        	id: bg
+        size_hint: 1, None
+        height: "500dp"
+
+        AsyncImage:
+            id: bg
             source: root.src
-            
             size_hint: 1, 1
-        	pos_hint: {'x': 0, 'y': 0}
-            
-            allow_stretch: False
-        	keep_ratio: False
-    
+            pos_hint: {"x": 0, "y": 0}
+            allow_stretch: True
+            keep_ratio: False
+
+        Widget:
+            size_hint: 1, 1
+            canvas:
+                Color:
+                    rgba: 0.04, 0.06, 0.1, 0.58
+                Rectangle:
+                    pos: self.pos
+                    size: self.size
+
         Label:
             text: root.verse
-            text_size: self.size
-            font_size: "35sp"
+            size_hint: 0.86, 0.5
+            pos_hint: {"center_x": 0.5, "center_y": 0.56}
+            text_size: self.width, self.height
+            font_size: "32sp"
+            bold: True
+            color: 1, 1, 1, 1
             halign: "center"
             valign: "middle"
-        
+
         Label:
             text: root.reference
-            font_size: "24sp"
-            size_hint_y: None
-            height: "40dp"
+            size_hint: 0.8, None
+            height: "44dp"
+            pos_hint: {"center_x": 0.5, "center_y": 0.2}
+            font_size: "18sp"
             bold: True
+            color: 1, 0.86, 0.55, 1
+            halign: "center"
+            valign: "middle"
 
 MainLayout:
     orientation: "vertical"
