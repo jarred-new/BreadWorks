@@ -33,10 +33,11 @@ class MainLayout(BoxLayout):
         try:
             b1_ref = b1_api.get_reference()
             b1_text = b1_api.get_text()
-        except ConnectionError():
-            b1_card.verse = "No WiFi/Mobile Data Connection"
-            b1_card.reference = "Please restart the app to try again..."
-            #return
+        except ConnectionError:
+            if b1_card:
+                b1_card.verse = "No WiFi/Mobile Data Connection"
+                b1_card.reference = "Please restart the app to try again..."
+            return
             
         if b1_card:
             global w, h
@@ -55,10 +56,11 @@ class MainLayout(BoxLayout):
         try:
             b2_ref = b2_api.get_reference()
             b2_text = b2_api.get_text()
-        except ConnectionError():
-            b2_card.verse = "No WiFi/Mobile Data Connection"
-            b2_card.reference = "Please restart the app to try again..."
-            #return
+        except ConnectionError:
+            if b2_card:
+                b2_card.verse = "No WiFi/Mobile Data Connection"
+                b2_card.reference = "Please restart the app to try again..."
+            return
 
         if b2_card:
             global w, h
@@ -77,10 +79,11 @@ class MainLayout(BoxLayout):
         try:
             b3_ref = b3_api.get_reference()
             b3_text = b3_api.get_text()
-        except ConnectionError():
-            b3_card.verse = "No WiFi/Mobile Data Connection"
-            b3_card.reference = "Please restart the app to try again..."
-            #return
+        except ConnectionError:
+            if b3_card:
+                b3_card.verse = "No WiFi/Mobile Data Connection"
+                b3_card.reference = "Please restart the app to try again..."
+            return
             
         if b3_card:
             global w, h
