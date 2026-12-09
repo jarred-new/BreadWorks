@@ -25,6 +25,7 @@
                     size: self.size
 
         Label:
+            id: verse_label
             text: root.verse
             size_hint: 0.86, 0.5
             pos_hint: {"center_x": 0.5, "center_y": 0.56}
@@ -36,6 +37,7 @@
             valign: "middle"
 
         Label:
+            id: reference_label
             text: root.reference
             size_hint: 0.8, None
             height: "44dp"
@@ -58,6 +60,7 @@ MainLayout:
                 with_previous: False
             ActionButton:
                 text: 'Settings'
+                on_release: app.open_settings()
           
     Carousel:
     	id: main_carousel

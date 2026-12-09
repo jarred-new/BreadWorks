@@ -1,11 +1,14 @@
+import json
 from kivy.app import App
 from kivy.lang import Builder
 from kivy.properties import StringProperty
 from kivy.uix.boxlayout import BoxLayout
-from kivy.uix.carousel import Carousel
+from kivy.uix.settings import SettingsWithSpinner
+from kivy.metrics import sp
 
 import bibleapi
 import bible_database
+import app_settings
 
 from requests import ConnectionError
 
@@ -17,7 +20,7 @@ class VerseCard(BoxLayout):
     reference = StringProperty("")
     src = StringProperty("")
 
-class MainLayout(BoxLayout):
+class MainLayout(BoxLayout):    
     def on_kv_post(self, base_widget):
         self.change_b1()
         self.change_b2()
@@ -91,10 +94,103 @@ class MainLayout(BoxLayout):
             b3_card.reference = b3_ref
             
             b3_card.src = f"https://picsum.photos/seed/789/{w}/{h}"
+            
+    def set_reference_size(self, size):
+        b1_card = self.ids.get("b1")
+        b2_card = self.ids.get("b2")
+        b3_card = self.ids.get("b3")
+        
+        if b1_card:
+            b1_reference_label = b1_card.ids.get("reference_label")
+            if b1_reference_label:
+                b1_reference_label.font_size = sp(size)
+        if b2_card:
+            b2_reference_label = b2_card.ids.get("reference_label")
+            if b2_reference_label:
+                b2_reference_label.font_size = sp(size)
+        if b3_card:
+            b3_reference_label = b3_card.ids.get("reference_label")
+            if b3_reference_label:
+                b3_reference_label.font_size = sp(size)
+                
+    def set_verse_size(self, size):
+        b1_card = self.ids.get("b1")
+        b2_card = self.ids.get("b2")
+        b3_card = self.ids.get("b3")
+        
+        if b1_card:
+            b1_verse_label = b1_card.ids.get("verse_label")
+            if b1_verse_label:
+                b1_verse_label.font_size = sp(size)
+        if b2_card:
+            b2_verse_label = b2_card.ids.get("verse_label")
+            if b2_verse_label:
+                b2_verse_label.font_size = sp(size)
+        if b3_card:
+            b3_verse_label = b3_card.ids.get("verse_label")
+            if b3_verse_label:
+                b3_verse_label.font_size = sp(size)
+    
+    def set_bg_visibility(self, visible):
+        b1_card = self.ids.get("b1")
+        b2_card = self.ids.get("b2")
+        b3_card = self.ids.get("b3")
+        
+        if b1_card:
+            b1_bg_image = b1_card.ids.get("bg")
+            if b1_bg_image:
+                b1_bg_image.opacity = 1.0 if visible else 0.0
+        if b2_card:
+            b2_bg_image = b2_card.ids.get("bg")
+            if b2_bg_image:
+                b2_bg_image.opacity = 1.0 if visible else 0.0
+        if b3_card:
+            b3_bg_image = b3_card.ids.get("bg")
+            if b3_bg_image:
+                b3_bg_image.opacity = 1.0 if visible else 0.0
 
 class BreadWorksApp(App):
     def build(self):
-        return Builder.load_file("main.kv")
+        self.settings_cls = SettingsWithSpinner
+        self.use_kivy_settings = True
+        root = Builder.load_file("main.kv")
+        root.set_verse_size(
+            int(self.config.get('appearance', 'text_size'))
+        )
+        root.set_reference_size(
+            int(self.config.get('appearance', 'reference_size'))
+        )
+        root.set_bg_visibility(
+            self.config.getboolean('appearance', 'use_background_image')
+        )
+        return root
+    
+    def build_config(self, config):
+        config.setdefaults('general', {
+            'show_translation': True,
+            'bible_translation': 'KJV'
+        })
+        
+        config.setdefaults('appearance', {
+            'text_size': 16,
+            'reference_size': 14,
+            'use_background_image': True,
+            'greyscale_background_image': False,
+            'blur_background_image': False
+        })
+
+    def build_settings(self, settings):
+        settings.add_json_panel('General', self.config, data=app_settings.general_settings)
+        settings.add_json_panel('Appearance', self.config, data=app_settings.appearance_settings)
+
+    def on_config_change(self, config, section, key, value):
+        print(f"Setting changed -> Section: {section}, Key: {key}, New Value: {value}")
+        if key == 'text_size':
+            self.root.set_verse_size(int(value))
+        elif key == 'reference_size':
+            self.root.set_reference_size(int(value))
+        elif key == 'use_background_image':
+            self.root.set_bg_visibility(config.getboolean(section, key))
 
 if __name__ == "__main__":
     BreadWorksApp().run()

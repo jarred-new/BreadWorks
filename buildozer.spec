@@ -9,7 +9,7 @@ package.domain = com.jarredapps.bibleapp
 
 source.dir = .
 
-source.include_exts = py,kv,png,jpg,jpeg,atlas
+source.include_exts = py,kv,json,png,jpg,jpeg,atlas
 
 version = 0.1
 
