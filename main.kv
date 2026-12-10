@@ -1,13 +1,11 @@
+
 <VerseCard>:
     orientation: "vertical"
     padding: 0
     spacing: 0
 
     FloatLayout:
-    	halign: "center"
-        valign: "middle"
-        size_hint: 1, None
-        height: "500dp"
+        size_hint: 1, 1
 
         AsyncImage:
             id: bg
@@ -29,9 +27,12 @@
         Label:
             id: verse_label
             text: root.verse
-            size_hint: 0.86, 0.5
-            pos_hint: {"center_x": 0.5, "center_y": 0.56}
-            text_size: self.width, self.height
+            size_hint: 0.88, 0.60
+            pos_hint: {
+            "center_x": 0.5,
+            "center_y": 0.50
+            }
+            text_size: self.size
             font_size: "32sp"
             bold: True
             color: 1, 1, 1, 1
@@ -43,56 +44,67 @@
             text: root.reference
             size_hint: 0.8, None
             height: "44dp"
-            pos_hint: {"center_x": 0.5, "center_y": 0.2}
+            pos_hint: {
+            "center_x": 0.5,
+            "center_y": 0.13
+            }
             font_size: "18sp"
             bold: True
             color: 1, 0.86, 0.55, 1
             halign: "center"
             valign: "middle"
 
+
 MainLayout:
     orientation: "vertical"
     padding: 24
-    spacing: 16
-    
-    ActionBar:
-        ActionView:
-            ActionPrevious:
-                title: 'BreadWorks'
-                with_previous: False
-            ActionButton:
-                text: 'Settings'
-                on_release: app.open_settings()
-          
-    Carousel:
-    	id: main_carousel
-        halign: "center"
-        valign: "middle"
-        direction: "top"
-        loop: True
-        
-        VerseCard:
-        	id: b1
-            verse: "Be still, and know that I am God."
-            reference: "Psalm 46:10"
-        
-        VerseCard:
-        	id: b2
-            verse: "The Lord is my shepherd."
-            reference: "Psalm 23:1"
-        
-        VerseCard:
-        	id: b3
-            verse: "I can do all things through Christ."
-            reference: "Philippians 4:13"      
+    spacing: 12
 
     ActionBar:
+        size_hint_y: None
+        height: "56dp"
+
+        ActionView:
+            ActionPrevious:
+                title: "BreadWorks"
+                with_previous: False
+
+            ActionButton:
+                text: "Settings"
+                on_release: app.open_settings()
+
+    Carousel:
+        id: main_carousel
+        direction: "top"
+        loop: True
+        size_hint: 1, 1
+
+        VerseCard:
+            id: b1
+            verse: "Be still, and know that I am God."
+            reference: "Psalm 46:10"
+
+        VerseCard:
+            id: b2
+            verse: "The Lord is my shepherd."
+            reference: "Psalm 23:1"
+
+        VerseCard:
+            id: b3
+            verse: "I can do all things through Christ."
+            reference: "Philippians 4:13"
+
+    ActionBar:
+        size_hint_y: None
+        height: "56dp"
+
         ActionView:
             ActionPrevious:
                 with_previous: False
-                app_icon: ''
+                app_icon: ""
+
             ActionButton:
-                text: 'Share'
+                text: "Share"
+
             ActionButton:
-                text: 'Export to Image'
-                
+                text: "Export to Image"
