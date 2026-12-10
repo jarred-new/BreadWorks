@@ -41,6 +41,15 @@ class BibleApiClient:
         bible_ref_json = bible_ref_grabber.json()
         
         return bible_ref_json["reference"]
+        
+    def get_reference_with_trans(self):
+        bible_ref_grabber = requests.get(
+            url=f"https://bible-api.com/{self.book}+{self.chapter}:{self.verse}?translation={self.translation}"
+        )
+        
+        bible_ref_json = bible_ref_grabber.json()
+        
+        return bible_ref_json["reference"] + " (" + bible_ref_json["translation_id"].upper() + ")"
             
     def get_text(self):
         bible_text_grabber = requests.get(

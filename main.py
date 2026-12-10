@@ -21,12 +21,7 @@ class VerseCard(BoxLayout):
     src = StringProperty("")
 
 class MainLayout(BoxLayout):    
-    def on_kv_post(self, base_widget):
-        self.change_b1()
-        self.change_b2()
-        self.change_b3()
-
-    def change_b1(self):
+    def change_b1(self, trans_show):
         b1_api = bibleapi.BibleApiClient()
 
         # Find the first VerseCard
@@ -34,7 +29,11 @@ class MainLayout(BoxLayout):
         
         # Get verse and reference
         try:
-            b1_ref = b1_api.get_reference()
+            b1_ref = None
+            if not trans_show:
+                b1_ref = b1_api.get_reference()
+            else:
+                b1_ref = b1_api.get_reference_with_trans()    
             b1_text = b1_api.get_text()
         except ConnectionError:
             if b1_card:
@@ -49,7 +48,7 @@ class MainLayout(BoxLayout):
             
             b1_card.src = f"https://picsum.photos/seed/picsum/{w}/{h}"
             
-    def change_b2(self):
+    def change_b2(self, trans_show):
         b2_api = bibleapi.BibleApiClient()
 
         # Find the first VerseCard
@@ -57,7 +56,11 @@ class MainLayout(BoxLayout):
         
         # Get verse and reference
         try:
-            b2_ref = b2_api.get_reference()
+            b2_ref = None
+            if not trans_show:
+                b2_ref = b2_api.get_reference()
+            else:
+                b2_ref = b2_api.get_reference_with_trans()
             b2_text = b2_api.get_text()
         except ConnectionError:
             if b2_card:
@@ -72,7 +75,7 @@ class MainLayout(BoxLayout):
             
             b2_card.src = f"https://picsum.photos/seed/564/{w}/{h}"
             
-    def change_b3(self):
+    def change_b3(self, trans_show):
         b3_api = bibleapi.BibleApiClient()
 
         # Find the first VerseCard
@@ -80,12 +83,16 @@ class MainLayout(BoxLayout):
         
         # Get verse and reference
         try:
-            b3_ref = b3_api.get_reference()
+            b3_ref = None
+            if not trans_show:
+                b3_ref = b3_api.get_reference()
+            else:
+                b3_ref = b3_api.get_reference_with_trans()
             b3_text = b3_api.get_text()
         except ConnectionError:
-            if b3_card:
-                b3_card.verse = "No WiFi/Mobile Data Connection"
-                b3_card.reference = "Please restart the app to try again..."
+            if b2_card:
+                b2_card.verse = "No WiFi/Mobile Data Connection"
+                b2_card.reference = "Please restart the app to try again..."
             return
             
         if b3_card:
@@ -154,6 +161,17 @@ class BreadWorksApp(App):
         self.settings_cls = SettingsWithSpinner
         self.use_kivy_settings = True
         root = Builder.load_file("main.kv")
+        
+        root.change_b1(
+            bool(self.config.getboolean('general', 'show_translation'))
+        )
+        root.change_b2(
+            bool(self.config.getboolean('general', 'show_translation'))
+        )
+        root.change_b3(
+            bool(self.config.getboolean('general', 'show_translation'))
+        )
+        
         root.set_verse_size(
             int(self.config.get('appearance', 'text_size'))
         )
@@ -161,22 +179,25 @@ class BreadWorksApp(App):
             int(self.config.get('appearance', 'reference_size'))
         )
         root.set_bg_visibility(
-            self.config.getboolean('appearance', 'use_background_image')
+            bool(self.config.getboolean('appearance', 'use_background_image'))
         )
         return root
     
     def build_config(self, config):
         config.setdefaults('general', {
-            'show_translation': True,
-            'bible_translation': 'KJV'
+            'show_translation': 1,
+            'bible_translation': 'KJV',
+            'loop_scroll': 1,
+            'index_dots': 0,
+            'scroll_direction': 'right'
         })
         
         config.setdefaults('appearance', {
             'text_size': 16,
             'reference_size': 14,
-            'use_background_image': True,
-            'greyscale_background_image': False,
-            'blur_background_image': False
+            'use_background_image': 1,
+            'greyscale_background_image': 0,
+            'blur_background_image': 0
         })
 
     def build_settings(self, settings):
@@ -185,12 +206,26 @@ class BreadWorksApp(App):
 
     def on_config_change(self, config, section, key, value):
         print(f"Setting changed -> Section: {section}, Key: {key}, New Value: {value}")
+        
+        # General
+        if key == 'show_translation':
+            self.root.change_b1(
+            	bool(self.config.getboolean('general', 'show_translation'))
+            )
+            self.root.change_b2(
+                bool(self.config.getboolean('general', 'show_translation'))
+            )
+            self.root.change_b3(
+                bool(self.config.getboolean('general', 'show_translation'))
+            )
+        
+        # Appearance
         if key == 'text_size':
             self.root.set_verse_size(int(value))
         elif key == 'reference_size':
             self.root.set_reference_size(int(value))
         elif key == 'use_background_image':
-            self.root.set_bg_visibility(config.getboolean(section, key))
+            self.root.set_bg_visibility(bool(config.getboolean(section, key)))
 
 if __name__ == "__main__":
     BreadWorksApp().run()

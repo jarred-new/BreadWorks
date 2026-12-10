@@ -3,7 +3,7 @@ import json
 general_settings = json.dumps([
     {
         'type': 'title',
-        'title': 'Settings'
+        'title': 'Bible'
     },
     {
         'type': 'bool',
@@ -18,6 +18,31 @@ general_settings = json.dumps([
         'desc': 'Select the Bible translation to display',
         'section': 'general',
         'key': 'bible_translation'
+    },
+    {
+        'type': 'title',
+        'title': 'Carousel'
+    },
+    {
+        'type': 'bool',
+        'title': 'Loop Scrolling',
+        'desc': 'Make scrolling of each verses in a loop',
+        'section': 'general',
+        'key': 'loop_scroll'
+    },
+    {
+        'type': 'bool',
+        'title': 'Index Dots',
+        'desc': 'Show Dots to indicate the current page',
+        'section': 'general',
+        'key': 'index_dots'
+    },
+    {
+        'type': 'options',
+        'title': 'Scrolling Direction',
+        'section': 'general',
+        'key': 'scroll_direction',
+        'options': ['right', 'left', 'top', 'bottom']
     }
 ])
 
