@@ -13,11 +13,21 @@ general_settings = json.dumps([
         'key': 'show_translation'
     },
     {
-        'type': 'string',
+        'type': 'options',
         'title': 'Bible Translation',
         'desc': 'Select the Bible translation to display',
         'section': 'general',
-        'key': 'bible_translation'
+        'key': 'bible_translation',
+        'options': [
+            'cherokee', 'cuv-simp', 'cuv', 'bkr', 'danish', 
+            'statenvertaling', 'asv', 'bsb', 'bbe', 'darby',
+            'dra', 'kjv', 'web', 'oeb-cw', 'webbe', 'oeb-us',
+            'biblia', 'luther191', 'leningrad', 'karoli',
+            'riveduta', 'bungo', 'kougo', 'clementine', 'norwegian',
+            'gdanska', 'arc1911', 'tftp', 'bdl', 'blivre', 'blt', 'bpm',
+            'onbv', 'rccv', 'synodal', 'bes', 'pddpt', 'rv1909', 'vbl',
+            'swahili', 'swedish', 'tagalog', 'cadman'
+        ]
     },
     {
         'type': 'title',

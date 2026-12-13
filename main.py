@@ -20,10 +20,17 @@ class VerseCard(BoxLayout):
     reference = StringProperty("")
     src = StringProperty("")
 
-class MainLayout(BoxLayout):    
-    def change_b1(self, trans_show):
-        b1_api = bibleapi.BibleApiClient()
+class MainLayout(BoxLayout):
+    b1_api = bibleapi.BibleApiClient()
+    b2_api = bibleapi.BibleApiClient()
+    b3_api = bibleapi.BibleApiClient()
+    
+    def change_trans(self, trans):
+        self.b1_api.set_trans(trans)
+        self.b2_api.set_trans(trans)
+        self.b3_api.set_trans(trans)
 
+    def change_b1(self, trans_show):
         # Find the first VerseCard
         b1_card = self.ids.get("b1")
         
@@ -31,10 +38,10 @@ class MainLayout(BoxLayout):
         try:
             b1_ref = None
             if not trans_show:
-                b1_ref = b1_api.get_reference()
+                b1_ref = self.b1_api.get_reference()
             else:
-                b1_ref = b1_api.get_reference_with_trans()    
-            b1_text = b1_api.get_text()
+                b1_ref = self.b1_api.get_reference_with_trans()    
+            b1_text = self.b1_api.get_text()
         except ConnectionError:
             if b1_card:
                 b1_card.verse = "No WiFi/Mobile Data Connection"
@@ -49,8 +56,6 @@ class MainLayout(BoxLayout):
             b1_card.src = f"https://picsum.photos/seed/picsum/{w}/{h}"
             
     def change_b2(self, trans_show):
-        b2_api = bibleapi.BibleApiClient()
-
         # Find the first VerseCard
         b2_card = self.ids.get("b2")
         
@@ -58,10 +63,10 @@ class MainLayout(BoxLayout):
         try:
             b2_ref = None
             if not trans_show:
-                b2_ref = b2_api.get_reference()
+                b2_ref = self.b2_api.get_reference()
             else:
-                b2_ref = b2_api.get_reference_with_trans()
-            b2_text = b2_api.get_text()
+                b2_ref = self.b2_api.get_reference_with_trans()
+            b2_text = self.b2_api.get_text()
         except ConnectionError:
             if b2_card:
                 b2_card.verse = "No WiFi/Mobile Data Connection"
@@ -76,8 +81,6 @@ class MainLayout(BoxLayout):
             b2_card.src = f"https://picsum.photos/seed/564/{w}/{h}"
             
     def change_b3(self, trans_show):
-        b3_api = bibleapi.BibleApiClient()
-
         # Find the first VerseCard
         b3_card = self.ids.get("b3")
         
@@ -85,14 +88,14 @@ class MainLayout(BoxLayout):
         try:
             b3_ref = None
             if not trans_show:
-                b3_ref = b3_api.get_reference()
+                b3_ref = self.b3_api.get_reference()
             else:
-                b3_ref = b3_api.get_reference_with_trans()
-            b3_text = b3_api.get_text()
+                b3_ref = self.b3_api.get_reference_with_trans()
+            b3_text = self.b3_api.get_text()
         except ConnectionError:
-            if b2_card:
-                b2_card.verse = "No WiFi/Mobile Data Connection"
-                b2_card.reference = "Please restart the app to try again..."
+            if b3_card:
+                b3_card.verse = "No WiFi/Mobile Data Connection"
+                b3_card.reference = "Please restart the app to try again..."
             return
             
         if b3_card:
@@ -162,6 +165,10 @@ class BreadWorksApp(App):
         self.use_kivy_settings = True
         root = Builder.load_file("main.kv")
         
+        root.change_trans(
+            str(self.config.get('general', 'bible_translation'))
+        )
+        
         root.change_b1(
             bool(self.config.getboolean('general', 'show_translation'))
         )
@@ -186,7 +193,7 @@ class BreadWorksApp(App):
     def build_config(self, config):
         config.setdefaults('general', {
             'show_translation': 1,
-            'bible_translation': 'KJV',
+            'bible_translation': 'kjv',
             'loop_scroll': 1,
             'index_dots': 0,
             'scroll_direction': 'right'
@@ -209,6 +216,20 @@ class BreadWorksApp(App):
         
         # General
         if key == 'show_translation':
+            self.root.change_b1(
+            	bool(self.config.getboolean('general', 'show_translation'))
+            )
+            self.root.change_b2(
+                bool(self.config.getboolean('general', 'show_translation'))
+            )
+            self.root.change_b3(
+                bool(self.config.getboolean('general', 'show_translation'))
+            )
+        elif key == 'bible_translation':
+            self.root.change_trans(
+                str(value)
+            )
+            
             self.root.change_b1(
             	bool(self.config.getboolean('general', 'show_translation'))
             )
