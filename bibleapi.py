@@ -37,6 +37,9 @@ class BibleApiClient:
     def set_trans(self, selected_trans):
         if isinstance(selected_trans, str):
             self.translation = selected_trans
+            url = f"https://bible-api.com/{self.book}+{self.chapter}:{self.verse}?translation={self.translation}"
+            self.bible_ref_grabber = requests.get(url=url)
+            self.bible_text_grabber = requests.get(url=url)
         else:
             raise ValueError("Not a Valid string for translation")
                     

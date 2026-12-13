@@ -21,9 +21,11 @@ class VerseCard(BoxLayout):
     src = StringProperty("")
 
 class MainLayout(BoxLayout):
-    b1_api = bibleapi.BibleApiClient()
-    b2_api = bibleapi.BibleApiClient()
-    b3_api = bibleapi.BibleApiClient()
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.b1_api = bibleapi.BibleApiClient()
+        self.b2_api = bibleapi.BibleApiClient()
+        self.b3_api = bibleapi.BibleApiClient()
     
     def change_trans(self, trans):
         self.b1_api.set_trans(trans)
@@ -109,6 +111,7 @@ class MainLayout(BoxLayout):
         b1_card = self.ids.get("b1")
         b2_card = self.ids.get("b2")
         b3_card = self.ids.get("b3")
+        size = max(8, min(72, float(size)))
         
         if b1_card:
             b1_reference_label = b1_card.ids.get("reference_label")
@@ -127,6 +130,7 @@ class MainLayout(BoxLayout):
         b1_card = self.ids.get("b1")
         b2_card = self.ids.get("b2")
         b3_card = self.ids.get("b3")
+        size = max(8, min(72, float(size)))
         
         if b1_card:
             b1_verse_label = b1_card.ids.get("verse_label")
@@ -159,6 +163,45 @@ class MainLayout(BoxLayout):
             if b3_bg_image:
                 b3_bg_image.opacity = 1.0 if visible else 0.0
 
+    def set_loop_scroll(self, enabled):
+        carousel = self.ids.get("main_carousel")
+        if carousel:
+            carousel.loop = bool(enabled)
+
+    def set_scroll_direction(self, direction):
+        carousel = self.ids.get("main_carousel")
+        if carousel and direction in ("right", "left", "top", "bottom"):
+            carousel.direction = direction
+
+    def set_index_dots(self, visible):
+        dots = self.ids.get("index_dots")
+        if dots:
+            dots.opacity = 1.0 if visible else 0.0
+        carousel = self.ids.get("main_carousel")
+        if carousel and hasattr(carousel, "bind"):
+            carousel.bind(index=self._update_index_dots)
+            self._update_index_dots(carousel, carousel.index)
+
+    def _update_index_dots(self, carousel, index):
+        dots = self.ids.get("index_dots")
+        if not dots:
+            return
+        for dot_index, child in enumerate(reversed(dots.children)):
+            child.opacity = 1.0 if dot_index == index else 0.45
+
+    def set_background_effects(self, greyscale=False, blur=False):
+        for card_id, seed in (("b1", "picsum"), ("b2", "564"), ("b3", "789")):
+            card = self.ids.get(card_id)
+            if not card:
+                continue
+            params = []
+            if greyscale:
+                params.append("grayscale")
+            if blur:
+                params.append("blur=5")
+            suffix = "?" + "&".join(params) if params else ""
+            card.src = f"https://picsum.photos/seed/{seed}/{w}/{h}{suffix}"
+
 class BreadWorksApp(App):
     def build(self):
         self.settings_cls = SettingsWithSpinner
@@ -180,13 +223,30 @@ class BreadWorksApp(App):
         )
         
         root.set_verse_size(
-            int(self.config.get('appearance', 'text_size'))
+            float(self.config.get('appearance', 'text_size'))
         )
         root.set_reference_size(
-            int(self.config.get('appearance', 'reference_size'))
+            float(self.config.get('appearance', 'reference_size'))
         )
         root.set_bg_visibility(
             bool(self.config.getboolean('appearance', 'use_background_image'))
+        )
+        root.set_loop_scroll(
+            bool(self.config.getboolean('general', 'loop_scroll'))
+        )
+        root.set_index_dots(
+            bool(self.config.getboolean('general', 'index_dots'))
+        )
+        root.set_scroll_direction(
+            str(self.config.get('general', 'scroll_direction'))
+        )
+        root.set_background_effects(
+            greyscale=bool(self.config.getboolean(
+                'appearance', 'greyscale_background_image'
+            )),
+            blur=bool(self.config.getboolean(
+                'appearance', 'blur_background_image'
+            ))
         )
         return root
     
@@ -213,6 +273,8 @@ class BreadWorksApp(App):
 
     def on_config_change(self, config, section, key, value):
         print(f"Setting changed -> Section: {section}, Key: {key}, New Value: {value}")
+        if not getattr(self, "root", None):
+            return
         
         # General
         if key == 'show_translation':
@@ -242,11 +304,31 @@ class BreadWorksApp(App):
         
         # Appearance
         if key == 'text_size':
-            self.root.set_verse_size(int(value))
+            self.root.set_verse_size(float(value))
         elif key == 'reference_size':
-            self.root.set_reference_size(int(value))
+            self.root.set_reference_size(float(value))
         elif key == 'use_background_image':
             self.root.set_bg_visibility(bool(config.getboolean(section, key)))
+        elif key == 'greyscale_background_image':
+            self.root.set_background_effects(
+                greyscale=bool(config.getboolean(section, key)),
+                blur=bool(config.getboolean(
+                    'appearance', 'blur_background_image'
+                ))
+            )
+        elif key == 'blur_background_image':
+            self.root.set_background_effects(
+                greyscale=bool(config.getboolean(
+                    'appearance', 'greyscale_background_image'
+                )),
+                blur=bool(config.getboolean(section, key))
+            )
+        elif key == 'loop_scroll':
+            self.root.set_loop_scroll(bool(config.getboolean(section, key)))
+        elif key == 'index_dots':
+            self.root.set_index_dots(bool(config.getboolean(section, key)))
+        elif key == 'scroll_direction':
+            self.root.set_scroll_direction(str(value))
 
 if __name__ == "__main__":
     BreadWorksApp().run()

@@ -66,26 +66,51 @@ MainLayout:
                 text: "Settings"
                 on_release: app.open_settings()
 
-    Carousel:
-        id: main_carousel
-        direction: "top"
-        loop: True
+    FloatLayout:
         size_hint: 1, 1
 
-        VerseCard:
-            id: b1
-            verse: "Be still, and know that I am God."
-            reference: "Psalm 46:10"
+        Carousel:
+            id: main_carousel
+            direction: "right"
+            loop: True
+            size_hint: 1, 1
 
-        VerseCard:
-            id: b2
-            verse: "The Lord is my shepherd."
-            reference: "Psalm 23:1"
+            VerseCard:
+                id: b1
+                verse: "Be still, and know that I am God."
+                reference: "Psalm 46:10"
 
-        VerseCard:
-            id: b3
-            verse: "I can do all things through Christ."
-            reference: "Philippians 4:13"
+            VerseCard:
+                id: b2
+                verse: "The Lord is my shepherd."
+                reference: "Psalm 23:1"
+
+            VerseCard:
+                id: b3
+                verse: "I can do all things through Christ."
+                reference: "Philippians 4:13"
+
+        BoxLayout:
+            id: index_dots
+            orientation: "horizontal"
+            size_hint: None, None
+            size: "78dp", "24dp"
+            pos_hint: {"center_x": 0.5, "y": 0.02}
+            opacity: 0.0
+            spacing: "8dp"
+
+            Label:
+                text: "\u25cf"
+                font_size: "14sp"
+                color: 1, 1, 1, 1
+            Label:
+                text: "\u25cf"
+                font_size: "14sp"
+                color: 1, 1, 1, 1
+            Label:
+                text: "\u25cf"
+                font_size: "14sp"
+                color: 1, 1, 1, 1
 
     ActionBar:
         size_hint_y: None
