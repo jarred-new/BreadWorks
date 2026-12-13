@@ -18,53 +18,86 @@
             size_hint: 1, 1
             canvas:
                 Color:
-                    rgba: 0.04, 0.06, 0.1, 0.58
+                    rgba: 0.025, 0.04, 0.07, 0.48
                 Rectangle:
                     pos: self.pos
                     size: self.size
 
-        Label:
-            id: verse_label
-            text: root.verse
-            size_hint: 0.88, 0.60
-            pos_hint: {"center_x": 0.5, "center_y": 0.50}
-            text_size: self.size
-            font_size: "32sp"
-            bold: True
-            color: 1, 1, 1, 1
-            halign: "center"
-            valign: "middle"
+        BoxLayout:
+            orientation: "vertical"
+            size_hint: None, None
+            width: min(root.width - dp(32), dp(920))
+            height: root.height * 0.68
+            pos_hint: {"center_x": 0.5, "center_y": 0.52}
+            spacing: dp(12)
 
-        Label:
-            id: reference_label
-            text: root.reference
-            size_hint: 0.8, None
-            height: "44dp"
-            pos_hint: {"center_x": 0.5, "center_y": 0.13}
-            font_size: "18sp"
-            bold: True
-            color: 1, 0.86, 0.55, 1
-            halign: "center"
-            valign: "middle"
+            Label:
+                id: verse_label
+                text: root.verse
+                size_hint: 1, 0.78
+                text_size: self.size
+                font_size: "32sp"
+                bold: True
+                color: 1, 1, 1, 1
+                halign: "center"
+                valign: "middle"
+                padding: dp(8), dp(4)
+
+            Label:
+                id: reference_label
+                text: root.reference
+                size_hint: 1, 0.22
+                text_size: self.size
+                font_size: "18sp"
+                bold: True
+                color: 1, 0.86, 0.55, 1
+                halign: "center"
+                valign: "middle"
+                padding: dp(8), dp(4)
 
 
 MainLayout:
     orientation: "vertical"
-    padding: 24
-    spacing: 12
+    padding: 0
+    spacing: 0
+    canvas.before:
+        Color:
+            rgba: 0.035, 0.055, 0.09, 1
+        Rectangle:
+            pos: self.pos
+            size: self.size
 
-    ActionBar:
+    BoxLayout:
         size_hint_y: None
-        height: "56dp"
+        height: dp(58) if root.height < dp(700) else dp(68)
+        padding: dp(16) if root.width < dp(600) else dp(28), 0
+        spacing: dp(12)
+        canvas.before:
+            Color:
+                rgba: 0.07, 0.095, 0.14, 1
+            Rectangle:
+                pos: self.pos
+                size: self.size
 
-        ActionView:
-            ActionPrevious:
-                title: "BreadWorks"
-                with_previous: False
+        Label:
+            text: "BreadWorks"
+            font_size: "22sp" if root.width < dp(600) else "26sp"
+            bold: True
+            color: 1, 1, 1, 1
+            halign: "left"
+            valign: "middle"
+            text_size: self.size
 
-            ActionButton:
-                text: "Settings"
-                on_release: app.open_settings()
+        Button:
+            text: "Settings"
+            size_hint: None, None
+            size: dp(104), dp(42)
+            background_normal: ""
+            background_down: ""
+            background_color: 0.16, 0.22, 0.31, 1
+            color: 1, 1, 1, 1
+            bold: True
+            on_release: app.open_settings()
 
     FloatLayout:
         size_hint: 1, 1
@@ -94,35 +127,61 @@ MainLayout:
             id: index_dots
             orientation: "horizontal"
             size_hint: None, None
-            size: "78dp", "24dp"
-            pos_hint: {"center_x": 0.5, "y": 0.02}
+            size: dp(78), dp(24)
+            pos_hint: {"center_x": 0.5, "y": 0.025}
             opacity: 0.0
-            spacing: "8dp"
+            spacing: dp(8)
 
             Label:
                 text: "\u25cf"
-                font_size: "14sp"
+                font_size: "13sp"
                 color: 1, 1, 1, 1
             Label:
                 text: "\u25cf"
-                font_size: "14sp"
+                font_size: "13sp"
                 color: 1, 1, 1, 1
             Label:
                 text: "\u25cf"
-                font_size: "14sp"
+                font_size: "13sp"
                 color: 1, 1, 1, 1
 
-    ActionBar:
+    BoxLayout:
         size_hint_y: None
-        height: "56dp"
+        height: dp(60) if root.height < dp(700) else dp(68)
+        padding: dp(16) if root.width < dp(600) else dp(28), 0
+        spacing: dp(8)
+        canvas.before:
+            Color:
+                rgba: 0.07, 0.095, 0.14, 1
+            Rectangle:
+                pos: self.pos
+                size: self.size
 
-        ActionView:
-            ActionPrevious:
-                with_previous: False
-                app_icon: ""
+        Label:
+            text: "Swipe to explore"
+            size_hint_x: 0 if root.width < dp(380) else 1
+            font_size: "13sp"
+            color: 0.72, 0.78, 0.87, 1
+            halign: "left"
+            valign: "middle"
+            text_size: self.size
 
-            ActionButton:
-                text: "Share"
+        Button:
+            text: "Share"
+            size_hint: None, None
+            size: (dp(82) if root.width < dp(600) else dp(112)), dp(42)
+            background_normal: ""
+            background_down: ""
+            background_color: 0.16, 0.22, 0.31, 1
+            color: 1, 1, 1, 1
+            bold: True
 
-            ActionButton:
-                text: "Export to Image"
+        Button:
+            text: "Export" if root.width < dp(390) else "Export image"
+            size_hint: None, None
+            size: (dp(100) if root.width < dp(600) else dp(144)), dp(42)
+            background_normal: ""
+            background_down: ""
+            background_color: 0.83, 0.66, 0.34, 1
+            color: 0.035, 0.055, 0.09, 1
+            bold: True

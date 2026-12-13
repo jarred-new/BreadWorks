@@ -260,8 +260,8 @@ class BreadWorksApp(App):
         })
         
         config.setdefaults('appearance', {
-            'text_size': 16,
-            'reference_size': 14,
+            'text_size': 32,
+            'reference_size': 18,
             'use_background_image': 1,
             'greyscale_background_image': 0,
             'blur_background_image': 0
