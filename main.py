@@ -268,6 +268,10 @@ class BreadWorksApp(App):
         })
 
     def build_settings(self, settings):
+        settings.register_type(
+            'searchable_options',
+            app_settings.SearchableSettingOptions
+        )
         settings.add_json_panel('General', self.config, data=app_settings.general_settings)
         settings.add_json_panel('Appearance', self.config, data=app_settings.appearance_settings)
 
