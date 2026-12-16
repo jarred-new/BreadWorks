@@ -1,5 +1,7 @@
 import json
+from datetime import datetime, timedelta
 from kivy.app import App
+from kivy.clock import Clock
 from kivy.lang import Builder
 from kivy.properties import StringProperty
 from kivy.uix.boxlayout import BoxLayout
@@ -38,6 +40,8 @@ class MainLayout(BoxLayout):
         
         # Get verse and reference
         try:
+            if self.b1_api.verse_data is None:
+                self.b1_api.refresh_random_verse()
             b1_ref = None
             if not trans_show:
                 b1_ref = self.b1_api.get_reference()
@@ -63,6 +67,8 @@ class MainLayout(BoxLayout):
         
         # Get verse and reference
         try:
+            if self.b2_api.verse_data is None:
+                self.b2_api.refresh_random_verse()
             b2_ref = None
             if not trans_show:
                 b2_ref = self.b2_api.get_reference()
@@ -88,6 +94,8 @@ class MainLayout(BoxLayout):
         
         # Get verse and reference
         try:
+            if self.b3_api.verse_data is None:
+                self.b3_api.refresh_random_verse()
             b3_ref = None
             if not trans_show:
                 b3_ref = self.b3_api.get_reference()
@@ -202,6 +210,30 @@ class MainLayout(BoxLayout):
             suffix = "?" + "&".join(params) if params else ""
             card.src = f"https://picsum.photos/seed/{seed}/{w}/{h}{suffix}"
 
+    def schedule_daily_refresh(self):
+        now = datetime.now()
+        next_midnight = (now + timedelta(days=1)).replace(
+            hour=0, minute=0, second=0, microsecond=0
+        )
+        Clock.schedule_once(
+            self._refresh_daily_verses,
+            (next_midnight - now).total_seconds()
+        )
+
+    def _refresh_daily_verses(self, _dt):
+        trans_show = bool(
+            App.get_running_app().config.getboolean(
+                'general', 'show_translation'
+            )
+        )
+        self.b1_api.verse_data = None
+        self.b2_api.verse_data = None
+        self.b3_api.verse_data = None
+        self.change_b1(trans_show)
+        self.change_b2(trans_show)
+        self.change_b3(trans_show)
+        self.schedule_daily_refresh()
+
 class BreadWorksApp(App):
     def build(self):
         self.settings_cls = SettingsWithSpinner
@@ -248,6 +280,7 @@ class BreadWorksApp(App):
                 'appearance', 'blur_background_image'
             ))
         )
+        root.schedule_daily_refresh()
         return root
     
     def build_config(self, config):
