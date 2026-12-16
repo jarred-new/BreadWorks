@@ -1,4 +1,4 @@
-import json
+import random
 from datetime import datetime, timedelta
 from kivy.app import App
 from kivy.clock import Clock
@@ -9,7 +9,7 @@ from kivy.uix.settings import SettingsWithSpinner
 from kivy.metrics import sp
 
 import bibleapi
-import bible_database
+#import bible_database
 import app_settings
 
 from requests import ConnectionError
@@ -59,7 +59,8 @@ class MainLayout(BoxLayout):
             b1_card.verse = b1_text
             b1_card.reference = b1_ref
             
-            b1_card.src = f"https://picsum.photos/seed/picsum/{w}/{h}"
+            img_random = random.randrange(start=1, stop=999)
+            b1_card.src = f"https://picsum.photos/seed/{img_random}/{w}/{h}"
             
     def change_b2(self, trans_show):
         # Find the first VerseCard
@@ -86,7 +87,8 @@ class MainLayout(BoxLayout):
             b2_card.verse = b2_text
             b2_card.reference = b2_ref
             
-            b2_card.src = f"https://picsum.photos/seed/564/{w}/{h}"
+            img_random = random.randrange(start=1, stop=999)
+            b2_card.src = f"https://picsum.photos/seed/{img_random}/{w}/{h}"
             
     def change_b3(self, trans_show):
         # Find the first VerseCard
@@ -113,7 +115,8 @@ class MainLayout(BoxLayout):
             b3_card.verse = b3_text
             b3_card.reference = b3_ref
             
-            b3_card.src = f"https://picsum.photos/seed/789/{w}/{h}"
+            img_random = random.randrange(start=1, stop=999)
+            b3_card.src = f"https://picsum.photos/seed/{img_random}/{w}/{h}"
             
     def set_reference_size(self, size):
         b1_card = self.ids.get("b1")
@@ -198,7 +201,12 @@ class MainLayout(BoxLayout):
             child.opacity = 1.0 if dot_index == index else 0.45
 
     def set_background_effects(self, greyscale=False, blur=False):
-        for card_id, seed in (("b1", "picsum"), ("b2", "564"), ("b3", "789")):
+        r = (
+            ("b1", random.randrange(start=1, stop=999)), 
+            ("b2", random.randrange(start=1, stop=999)), 
+            ("b3", random.randrange(start=1, stop=999))
+        )
+        for card_id, seed in r:
             card = self.ids.get(card_id)
             if not card:
                 continue
