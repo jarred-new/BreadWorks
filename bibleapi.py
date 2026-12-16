@@ -25,10 +25,11 @@ class BibleApiClient:
         
     def get_reference_with_trans(self):
         verse = self.verse_data.get("random_verse", self.verse_data)
+        translation_id = verse.get("translation_id") or self.translation
         return (
             self.get_reference()
             + " ("
-            + verse["translation_id"].upper()
+            + translation_id.upper()
             + ")"
         )
             
