@@ -13,7 +13,7 @@ source.include_exts = py,kv,json,png,jpg,jpeg,atlas
 
 version = 0.1
 
-requirements = python3,kivy,requests
+requirements = python3,kivy,requests,plyer
 
 orientation = portrait
 

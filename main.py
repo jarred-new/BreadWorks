@@ -1,12 +1,17 @@
 import random
+import threading
+
 from datetime import datetime, timedelta
 from kivy.app import App
 from kivy.clock import Clock
+from kivy.clock import mainthread
 from kivy.lang import Builder
 from kivy.properties import StringProperty
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.settings import SettingsWithSpinner
 from kivy.metrics import sp
+
+from plyer import filechooser
 
 import bibleapi
 #import bible_database
@@ -241,6 +246,13 @@ class MainLayout(BoxLayout):
         self.change_b2(trans_show)
         self.change_b3(trans_show)
         self.schedule_daily_refresh()
+        
+    def export_img(self, filepath):
+        main_carousel = self.ids.get("main_carousel")
+        
+        main_carousel.current_slide.export_to_png(
+            filepath
+        )
 
 class BreadWorksApp(App):
     def build(self):
@@ -374,6 +386,11 @@ class BreadWorksApp(App):
             self.root.set_index_dots(bool(config.getboolean(section, key)))
         elif key == 'scroll_direction':
             self.root.set_scroll_direction(str(value))
+            
+    def export(self):
+        filechooser.save_file(
+            on_selection=lambda selection: self.root.export_img(selection)
+        )
 
 if __name__ == "__main__":
     BreadWorksApp().run()
