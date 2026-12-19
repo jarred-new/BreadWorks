@@ -10,6 +10,7 @@ from kivy.properties import StringProperty
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.settings import SettingsWithSpinner
 from kivy.metrics import sp
+from kivy.utils import platform
 
 from plyer import filechooser
 
@@ -247,12 +248,10 @@ class MainLayout(BoxLayout):
         self.change_b3(trans_show)
         self.schedule_daily_refresh()
         
-    def export_img(self, filepath):
-        main_carousel = self.ids.get("main_carousel")
-        
-        main_carousel.current_slide.export_to_png(
-            filepath
-        )
+    def export_img(self, selection):
+        if selection:
+            main_carousel = self.ids.get("main_carousel")
+            main_carousel.current_slide.export_to_png(selection)
 
 class BreadWorksApp(App):
     def build(self):
@@ -388,8 +387,15 @@ class BreadWorksApp(App):
             self.root.set_scroll_direction(str(value))
             
     def export(self):
+        if platform == "android":
+            from android.permissions import request_permissions, Permission
+            request_permissions([
+    		    Permission.READ_EXTERNAL_STORAGE,
+    		    Permission.WRITE_EXTERNAL_STORAGE
+    		])
+            
         filechooser.save_file(
-            on_selection=lambda selection: self.root.export_img(selection)
+            on_selection=self.root.export_img
         )
 
 if __name__ == "__main__":
