@@ -456,42 +456,88 @@ class BreadWorksApp(App):
         try:
             from android import activity, mActivity
             from jnius import autoclass, cast
+            Intent = autoclass("android.content.Intent")
+            String = autoclass("java.lang.String")
+            Activity = autoclass("android.app.Activity")
         except Exception as exc:
             Logger.exception("Export: Android export is unavailable: %s", exc)
             return
 
-        Intent = autoclass("android.content.Intent")
-        String = autoclass("java.lang.String")
-        Activity = autoclass("android.app.Activity")
+        if getattr(self, "_android_export_temp_file", None):
+            Logger.warning("Export: an Android export is already in progress")
+            return
 
-        self._android_export_request_code = random.randint(700000, 799999)
-        timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-        intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
-        intent.addCategory(Intent.CATEGORY_OPENABLE)
-        intent.setType("image/png")
-        intent.putExtra(
-            Intent.EXTRA_TITLE,
-            f"breadworks-{timestamp}.png"
-        )
+        main_carousel = self.root.ids.get("main_carousel")
+        current_slide = getattr(main_carousel, "current_slide", None)
+        if not current_slide:
+            Logger.error("Export: no verse slide is available")
+            return
 
-        chooser = Intent.createChooser(
-            intent,
-            cast("java.lang.CharSequence", String("Export verse image"))
-        )
-
-        self._android_export_activity = activity
-        self._android_export_intent_class = Intent
-        self._android_export_activity_class = Activity
-        self._android_export_callback = self._on_android_export_result
-        activity.bind(on_activity_result=self._android_export_callback)
+        temp_file = None
         try:
+            temp_file = tempfile.NamedTemporaryFile(
+                suffix=".png",
+                delete=False
+            )
+            temp_file.close()
+            current_slide.export_to_png(temp_file.name)
+            if not os.path.isfile(temp_file.name) or os.path.getsize(temp_file.name) == 0:
+                raise IOError("PNG export did not create an image file")
+        except Exception as exc:
+            if temp_file and os.path.exists(temp_file.name):
+                try:
+                    os.unlink(temp_file.name)
+                except OSError as cleanup_exc:
+                    Logger.error(
+                        "Export: could not remove temporary image: %s",
+                        cleanup_exc
+                    )
+            Logger.exception("Export: could not capture Android image: %s", exc)
+            return
+
+        self._android_export_temp_file = temp_file.name
+
+        activity_bound = False
+        try:
+            self._android_export_request_code = random.randint(700000, 799999)
+            timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+            intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
+            intent.addCategory(Intent.CATEGORY_OPENABLE)
+            intent.setType("image/png")
+            intent.putExtra(
+                Intent.EXTRA_TITLE,
+                f"breadworks-{timestamp}.png"
+            )
+
+            chooser = Intent.createChooser(
+                intent,
+                cast("java.lang.CharSequence", String("Export verse image"))
+            )
+
+            self._android_export_activity = activity
+            self._android_export_intent_class = Intent
+            self._android_export_activity_class = Activity
+            self._android_export_callback = self._on_android_export_result
+            activity.bind(on_activity_result=self._android_export_callback)
+            activity_bound = True
             mActivity.startActivityForResult(
                 chooser,
                 self._android_export_request_code
             )
         except Exception as exc:
-            activity.unbind(on_activity_result=self._android_export_callback)
+            if activity_bound:
+                activity.unbind(on_activity_result=self._android_export_callback)
+            self._cleanup_android_export_file()
             Logger.exception("Export: could not open Android save dialog: %s", exc)
+
+    def _cleanup_android_export_file(self):
+        temp_path = getattr(self, "_android_export_temp_file", None)
+        self._android_export_temp_file = None
+        if temp_path and os.path.exists(temp_path):
+            try:
+                os.unlink(temp_path)
+            except OSError as exc:
+                Logger.error("Export: could not remove temporary image: %s", exc)
 
     def _on_android_export_result(self, request_code, result_code, data):
         request_code_expected = getattr(
@@ -507,8 +553,10 @@ class BreadWorksApp(App):
 
         Activity = getattr(self, "_android_export_activity_class", None)
         if not Activity or result_code != Activity.RESULT_OK or not data:
+            self._cleanup_android_export_file()
             return
 
+        temp_path = getattr(self, "_android_export_temp_file", None)
         try:
             from android import mActivity
 
@@ -517,43 +565,31 @@ class BreadWorksApp(App):
                 Logger.error("Export: Android did not return a destination")
                 return
 
-            temp_file = tempfile.NamedTemporaryFile(
-                suffix=".png",
-                delete=False
-            )
-            temp_file.close()
-
-            main_carousel = self.root.ids.get("main_carousel")
-            if not main_carousel or not getattr(main_carousel, "current_slide", None):
-                os.unlink(temp_file.name)
-                Logger.error("Export: no verse slide is available")
-                return
-
-            main_carousel.current_slide.export_to_png(temp_file.name)
+            if not temp_path or not os.path.isfile(temp_path):
+                raise IOError("The captured Android image is unavailable")
 
             resolver = mActivity.getContentResolver()
             output_stream = resolver.openOutputStream(uri)
             if output_stream is None:
                 raise IOError("Could not open Android output destination")
 
-            with open(temp_file.name, "rb") as image_file:
-                while True:
-                    chunk = image_file.read(64 * 1024)
-                    if not chunk:
-                        break
-                    output_stream.write(bytearray(chunk))
+            try:
+                with open(temp_path, "rb") as image_file:
+                    while True:
+                        chunk = image_file.read(64 * 1024)
+                        if not chunk:
+                            break
+                        output_stream.write(bytearray(chunk))
 
-            output_stream.flush()
-            output_stream.close()
-            os.unlink(temp_file.name)
+                output_stream.flush()
+            finally:
+                output_stream.close()
+
             Logger.info("Export: saved Android image")
         except Exception as exc:
-            try:
-                if "temp_file" in locals() and os.path.exists(temp_file.name):
-                    os.unlink(temp_file.name)
-            except Exception:
-                pass
             Logger.exception("Export: could not save Android image: %s", exc)
+        finally:
+            self._cleanup_android_export_file()
 
 if __name__ == "__main__":
     if "--smoke-test" not in sys.argv[1:]:
