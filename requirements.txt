@@ -1,3 +1,5 @@
+# This file lists the dependencies for the windows build, not android.
+# for Android, use requirements in the buildozer.spec file
 kivy[base]==2.3.1
 requests
 plyer

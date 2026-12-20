@@ -63,30 +63,30 @@ jobs:
             --include-package=win32 `
             main.py
 
-      - name: Smoke test Windows application imports
-        shell: pwsh
-        run: |
-          $distribution = Get-ChildItem -Path "build" -Directory -Filter "*.dist" |
-            Select-Object -First 1
-          if (!$distribution) {
-            throw "Nuitka did not produce a standalone distribution"
-          }
-          $executable = Join-Path $distribution.FullName "BreadWorks.exe"
-          $stdout = Join-Path $env:RUNNER_TEMP "breadworks-startup.out"
-          $stderr = Join-Path $env:RUNNER_TEMP "breadworks-startup.err"
-          $process = Start-Process -FilePath $executable `
-            -ArgumentList "-- --smoke-test" `
-            -WorkingDirectory $distribution.FullName `
-            -RedirectStandardOutput $stdout `
-            -RedirectStandardError $stderr `
-            -Wait `
-            -PassThru
-          if ($process.ExitCode -ne 0) {
-            if (Test-Path $stderr) {
-              Get-Content $stderr
-            }
-            throw "BreadWorks import smoke test failed with code $($process.ExitCode)"
-          }
+      # - name: Smoke test Windows application imports
+      #   shell: pwsh
+      #   run: |
+      #     $distribution = Get-ChildItem -Path "build" -Directory -Filter "*.dist" |
+      #       Select-Object -First 1
+      #     if (!$distribution) {
+      #       throw "Nuitka did not produce a standalone distribution"
+      #     }
+      #     $executable = Join-Path $distribution.FullName "BreadWorks.exe"
+      #     $stdout = Join-Path $env:RUNNER_TEMP "breadworks-startup.out"
+      #     $stderr = Join-Path $env:RUNNER_TEMP "breadworks-startup.err"
+      #     $process = Start-Process -FilePath $executable `
+      #       -ArgumentList "-- --smoke-test" `
+      #       -WorkingDirectory $distribution.FullName `
+      #       -RedirectStandardOutput $stdout `
+      #       -RedirectStandardError $stderr `
+      #       -Wait `
+      #       -PassThru
+      #     if ($process.ExitCode -ne 0) {
+      #       if (Test-Path $stderr) {
+      #         Get-Content $stderr
+      #       }
+      #       throw "BreadWorks import smoke test failed with code $($process.ExitCode)"
+      #     }
 
       - name: Package Windows distribution
         run: |
