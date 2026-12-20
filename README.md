@@ -1,4 +1,5 @@
-# BreadWorks 1.0.0
+<h1>BreadWorks</h1>
+<img src="assets/icon.png" alt="BreadWorks Logo" width="300" height="300">
 
 BreadWorks displays a carousel of Bible verses and lets you export the current
 verse card as a PNG image. It is built with Kivy and runs on Windows and
