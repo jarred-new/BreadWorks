@@ -30,14 +30,16 @@ jobs:
       - name: Download Windows distribution
         uses: actions/download-artifact@v8
         with:
-          name: BreadWorks-Windows-x64
+          pattern: "*.zip"
           path: release/windows
+          merge-multiple: true
 
       - name: Download Android APK
         uses: actions/download-artifact@v8
         with:
-          name: BreadWorks-Android-arm64-debug
+          pattern: "*.apk"
           path: release/android
+          merge-multiple: true
 
       - name: Prepare release assets
         shell: bash
