@@ -1,0 +1,4 @@
+kivy[base]==2.3.1
+requests
+plyer
+pywin32; platform_system == "Windows"
