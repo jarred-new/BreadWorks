@@ -11,7 +11,8 @@ source.dir = .
 
 source.include_exts = py,kv,json,png,jpg,jpeg,atlas
 
-version = 0.1
+version = 1.0.0
+android.numeric_version = 1
 
 requirements = python3,kivy,requests,plyer
 

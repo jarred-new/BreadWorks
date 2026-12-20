@@ -13,6 +13,7 @@ on:
       - master
 
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -212,7 +213,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v7
         with:
-          name: BreadWorks-debug-apk
+          name: BreadWorks-Android-arm64-debug
           path: bin/*.apk
           if-no-files-found: error
           archive: false

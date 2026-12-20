@@ -11,8 +11,7 @@
             source: root.src
             size_hint: 1, 1
             pos_hint: {"x": 0, "y": 0}
-            allow_stretch: True
-            keep_ratio: False
+            fit_mode: "fill"
 
         Widget:
             size_hint: 1, 1
@@ -165,16 +164,6 @@ MainLayout:
             halign: "left"
             valign: "middle"
             text_size: self.size
-
-        Button:
-            text: "Share"
-            size_hint: None, None
-            size: (dp(82) if root.width < dp(600) else dp(112)), dp(42)
-            background_normal: ""
-            background_down: ""
-            background_color: 0.16, 0.22, 0.31, 1
-            color: 1, 1, 1, 1
-            bold: True
 
         Button:
             text: "Export" if root.width < dp(390) else "Export image"

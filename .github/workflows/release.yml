@@ -1,0 +1,70 @@
+name: Publish BreadWorks release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    uses: ./.github/workflows/build-windows.yml
+    permissions:
+      contents: read
+
+  build-android:
+    uses: ./.github/workflows/build-android.yml
+    permissions:
+      contents: read
+
+  publish:
+    needs:
+      - build-windows
+      - build-android
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download Windows distribution
+        uses: actions/download-artifact@v8
+        with:
+          name: BreadWorks-Windows-x64
+          path: release/windows
+
+      - name: Download Android APK
+        uses: actions/download-artifact@v8
+        with:
+          name: BreadWorks-Android-arm64-debug
+          path: release/android
+
+      - name: Prepare release assets
+        shell: bash
+        run: |
+          test -f release/windows/BreadWorks-Windows-x64.zip
+          apk="$(find release/android -maxdepth 1 -type f -name '*.apk' -print -quit)"
+          if [ -z "$apk" ]; then
+            echo "Android build did not produce an APK" >&2
+            exit 1
+          fi
+          cp "$apk" release/BreadWorks-Android-arm64-debug.apk
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          version="${tag#v}"
+          assets=(
+            release/windows/BreadWorks-Windows-x64.zip
+            release/BreadWorks-Android-arm64-debug.apk
+          )
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "${assets[@]}" --clobber
+          else
+            gh release create "$tag" "${assets[@]}" \
+              --title "BreadWorks $version" \
+              --notes "First stable release of BreadWorks. The Android APK is debug-signed and intended for direct installation, not Google Play."
+          fi
