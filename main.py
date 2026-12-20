@@ -291,8 +291,12 @@ class BreadWorksApp(App):
     def build(self):
         self.settings_cls = SettingsWithSpinner
         self.use_kivy_settings = True
-        app_directory = os.path.dirname(os.path.abspath(sys.argv[0]))
-        root = Builder.load_file(os.path.join(app_directory, "main.kv"))
+        if platform == "android":
+            kv_path = "main.kv"
+        else:
+            app_directory = os.path.dirname(os.path.abspath(sys.argv[0]))
+            kv_path = os.path.join(app_directory, "main.kv")
+        root = Builder.load_file(kv_path)
         
         root.change_trans(
             str(self.config.get('general', 'bible_translation'))
