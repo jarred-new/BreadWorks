@@ -31,7 +31,7 @@ android.skip_update = True
 
 android.entrypoint = org.kivy.android.PythonActivity
 
-android.permissions = INTERNET,READ_EXTERNAL_STORAGE,WRITE_EXTERNAL_STORAGE
+android.permissions = INTERNET
 # Python-for-Android configuration
 p4a.bootstrap = sdl2
 p4a.branch = develop

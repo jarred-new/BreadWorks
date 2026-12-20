@@ -1,11 +1,14 @@
 import random
 import threading
-
+import os
+import tempfile
 from datetime import datetime, timedelta
+
 from kivy.app import App
 from kivy.clock import Clock
 from kivy.clock import mainthread
 from kivy.lang import Builder
+from kivy.logger import Logger
 from kivy.properties import StringProperty
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.settings import SettingsWithSpinner
@@ -249,9 +252,39 @@ class MainLayout(BoxLayout):
         self.schedule_daily_refresh()
         
     def export_img(self, selection):
-        if selection:
-            main_carousel = self.ids.get("main_carousel")
-            main_carousel.current_slide.export_to_png(selection)
+        if not selection:
+            return
+
+        if isinstance(selection, (list, tuple)):
+            if not selection:
+                return
+            filename = selection[0]
+        else:
+            filename = selection
+
+        filename = os.fspath(filename)
+        if not filename:
+            return
+
+        root_name, extension = os.path.splitext(filename)
+        if extension.lower() != ".png":
+            filename = root_name + ".png"
+
+        main_carousel = self.ids.get("main_carousel")
+        if not main_carousel or not getattr(main_carousel, "current_slide", None):
+            Logger.error("Export: no verse slide is available")
+            return
+
+        try:
+            parent = os.path.dirname(os.path.abspath(filename))
+            if parent:
+                os.makedirs(parent, exist_ok=True)
+            main_carousel.current_slide.export_to_png(filename)
+            if not os.path.isfile(filename) or os.path.getsize(filename) == 0:
+                raise IOError("PNG export did not create an image file")
+            Logger.info("Export: saved image to %s", filename)
+        except Exception as exc:
+            Logger.exception("Export: could not save image: %s", exc)
 
 class BreadWorksApp(App):
     def build(self):
@@ -388,15 +421,133 @@ class BreadWorksApp(App):
             
     def export(self):
         if platform == "android":
-            from android.permissions import request_permissions, Permission
-            request_permissions([
-    		    Permission.READ_EXTERNAL_STORAGE,
-    		    Permission.WRITE_EXTERNAL_STORAGE
-    		])
-            
-        filechooser.save_file(
-            on_selection=self.root.export_img
+            self._export_android()
+            return
+
+        timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+        pictures_directory = os.path.normpath(os.path.join(
+            os.path.expanduser("~"),
+            "Pictures"
+        ))
+        if not os.path.isdir(pictures_directory):
+            pictures_directory = os.path.expanduser("~")
+
+        default_path = os.path.normpath(os.path.join(
+            pictures_directory,
+            f"breadworks-{timestamp}.png"
+        ))
+
+        try:
+            filechooser.save_file(
+                title="Export verse image",
+                path=default_path,
+                on_selection=self.root.export_img
+            )
+        except Exception as exc:
+            Logger.exception("Export: could not open save dialog: %s", exc)
+
+    def _export_android(self):
+        try:
+            from android import activity, mActivity
+            from jnius import autoclass, cast
+        except Exception as exc:
+            Logger.exception("Export: Android export is unavailable: %s", exc)
+            return
+
+        Intent = autoclass("android.content.Intent")
+        String = autoclass("java.lang.String")
+        Activity = autoclass("android.app.Activity")
+
+        self._android_export_request_code = random.randint(700000, 799999)
+        timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+        intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
+        intent.addCategory(Intent.CATEGORY_OPENABLE)
+        intent.setType("image/png")
+        intent.putExtra(
+            Intent.EXTRA_TITLE,
+            f"breadworks-{timestamp}.png"
         )
+
+        chooser = Intent.createChooser(
+            intent,
+            cast("java.lang.CharSequence", String("Export verse image"))
+        )
+
+        self._android_export_activity = activity
+        self._android_export_intent_class = Intent
+        self._android_export_activity_class = Activity
+        self._android_export_callback = self._on_android_export_result
+        activity.bind(on_activity_result=self._android_export_callback)
+        try:
+            mActivity.startActivityForResult(
+                chooser,
+                self._android_export_request_code
+            )
+        except Exception as exc:
+            activity.unbind(on_activity_result=self._android_export_callback)
+            Logger.exception("Export: could not open Android save dialog: %s", exc)
+
+    def _on_android_export_result(self, request_code, result_code, data):
+        request_code_expected = getattr(
+            self, "_android_export_request_code", None
+        )
+        if request_code != request_code_expected:
+            return
+
+        activity = getattr(self, "_android_export_activity", None)
+        callback = getattr(self, "_android_export_callback", None)
+        if activity and callback:
+            activity.unbind(on_activity_result=callback)
+
+        Activity = getattr(self, "_android_export_activity_class", None)
+        if not Activity or result_code != Activity.RESULT_OK or not data:
+            return
+
+        try:
+            from android import mActivity
+
+            uri = data.getData()
+            if not uri:
+                Logger.error("Export: Android did not return a destination")
+                return
+
+            temp_file = tempfile.NamedTemporaryFile(
+                suffix=".png",
+                delete=False
+            )
+            temp_file.close()
+
+            main_carousel = self.root.ids.get("main_carousel")
+            if not main_carousel or not getattr(main_carousel, "current_slide", None):
+                os.unlink(temp_file.name)
+                Logger.error("Export: no verse slide is available")
+                return
+
+            main_carousel.current_slide.export_to_png(temp_file.name)
+
+            resolver = mActivity.getContentResolver()
+            output_stream = resolver.openOutputStream(uri)
+            if output_stream is None:
+                raise IOError("Could not open Android output destination")
+
+            with open(temp_file.name, "rb") as image_file:
+                while True:
+                    chunk = image_file.read(64 * 1024)
+                    if not chunk:
+                        break
+                    output_stream.write(bytearray(chunk))
+
+            output_stream.flush()
+            output_stream.close()
+            os.unlink(temp_file.name)
+            Logger.info("Export: saved Android image")
+        except Exception as exc:
+            try:
+                if "temp_file" in locals() and os.path.exists(temp_file.name):
+                    os.unlink(temp_file.name)
+            except Exception:
+                pass
+            Logger.exception("Export: could not save Android image: %s", exc)
 
 if __name__ == "__main__":
     BreadWorksApp().run()
