@@ -1,0 +1,82 @@
+name: Build BreadWorks Windows
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Windows standalone
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Install build dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "kivy[base]==2.3.1" requests plyer pywin32 pillow nuitka
+
+      - name: Create Windows icon
+        run: |
+          python -c "from PIL import Image; Image.open('assets/icon.png').save('assets/icon.ico', format='ICO', sizes=[(256,256),(128,128),(64,64),(48,48),(32,32),(16,16)])"
+
+      - name: Build standalone application with Nuitka
+        run: |
+          python -m nuitka `
+            --mode=standalone `
+            --output-dir=build `
+            --output-filename=BreadWorks.exe `
+            --msvc=latest `
+            --windows-console-mode=disable `
+            --windows-icon-from-ico=assets/icon.ico `
+            --include-data-files=main.kv=main.kv `
+            --include-data-dir=assets=assets `
+            --include-package=kivy `
+            --include-package-data=kivy `
+            --include-package=kivy_deps.sdl2 `
+            --include-package=kivy_deps.glew `
+            --include-package=plyer `
+            --include-package=plyer.platforms.win `
+            --include-package=win32com `
+            --include-package=win32 `
+            main.py
+
+      - name: Package Windows distribution
+        run: |
+          $distribution = Get-ChildItem -Path "build" -Directory -Filter "*.dist" |
+            Select-Object -First 1
+          if (!$distribution) {
+            throw "Nuitka did not produce a standalone distribution"
+          }
+          $executable = Join-Path $distribution.FullName "BreadWorks.exe"
+          if (!(Test-Path $executable)) {
+            throw "Nuitka did not produce $executable"
+          }
+          Compress-Archive -Path (Join-Path $distribution.FullName "*") `
+            -DestinationPath "build\BreadWorks-Windows-x64.zip" `
+            -Force
+
+      - name: Upload Windows build
+        uses: actions/upload-artifact@v7
+        with:
+          name: BreadWorks-Windows-x64
+          path: build/BreadWorks-Windows-x64.zip
+          if-no-files-found: error
+          archive: false

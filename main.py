@@ -1,6 +1,7 @@
 import random
 import threading
 import os
+import sys
 import tempfile
 from datetime import datetime, timedelta
 
@@ -290,7 +291,8 @@ class BreadWorksApp(App):
     def build(self):
         self.settings_cls = SettingsWithSpinner
         self.use_kivy_settings = True
-        root = Builder.load_file("main.kv")
+        app_directory = os.path.dirname(os.path.abspath(sys.argv[0]))
+        root = Builder.load_file(os.path.join(app_directory, "main.kv"))
         
         root.change_trans(
             str(self.config.get('general', 'bible_translation'))
