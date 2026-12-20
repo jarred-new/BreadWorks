@@ -34,6 +34,10 @@ jobs:
           python -m pip install -r requirements.txt
           python -m pip install pillow nuitka
 
+      - name: Patch Kivy for Nuitka runtime
+        run: |
+          python tools/patch_kivy_nuitka.py
+
       - name: Create Windows icon
         run: |
           python -c "from PIL import Image; Image.open('assets/icon.png').save('assets/icon.ico', format='ICO', sizes=[(256,256),(128,128),(64,64),(48,48),(32,32),(16,16)])"
