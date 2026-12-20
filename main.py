@@ -420,7 +420,8 @@ class BreadWorksApp(App):
         settings.add_json_panel('Appearance', self.config, data=app_settings.appearance_settings)
 
     def on_config_change(self, config, section, key, value):
-        print(f"Setting changed -> Section: {section}, Key: {key}, New Value: {value}")
+        # Debugging: Uncomment the following line to log setting changes
+        # print(f"Setting changed -> Section: {section}, Key: {key}, New Value: {value}")
         if not getattr(self, "root", None):
             return
         
