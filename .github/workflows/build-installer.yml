@@ -1,0 +1,80 @@
+name: Build BreadWorks Windows installer
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    uses: ./.github/workflows/build-windows.yml
+    permissions:
+      contents: read
+
+  compile-installer:
+    needs: build-windows
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Download Windows distribution
+        uses: actions/download-artifact@v8
+        with:
+          pattern: "*.zip"
+          path: build
+          merge-multiple: true
+
+      - name: Extract Windows distribution
+        shell: pwsh
+        run: |
+          $archive = "build\BreadWorks-Windows-x64.zip"
+          if (!(Test-Path $archive)) {
+            throw "Windows standalone ZIP was not downloaded"
+          }
+          Expand-Archive -LiteralPath $archive `
+            -DestinationPath "build\BreadWorks.dist" `
+            -Force
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          choco install innosetup --yes --no-progress
+          if ($LASTEXITCODE -ne 0) {
+            throw "Could not install Inno Setup"
+          }
+
+      - name: Compile installer
+        shell: pwsh
+        run: |
+          $compiler = Get-Command ISCC.exe -ErrorAction SilentlyContinue
+          if (!$compiler) {
+            $programFilesX86 = [Environment]::GetFolderPath("ProgramFilesX86")
+            $compilerPath = Get-ChildItem `
+              -Path (Join-Path $programFilesX86 "Inno Setup *\ISCC.exe") `
+              -ErrorAction SilentlyContinue |
+              Sort-Object FullName -Descending |
+              Select-Object -First 1 -ExpandProperty FullName
+          } else {
+            $compilerPath = $compiler.Source
+          }
+          if (!(Test-Path $compilerPath)) {
+            throw "Inno Setup compiler was not found at $compilerPath"
+          }
+          & $compilerPath "setup.iss"
+          if ($LASTEXITCODE -ne 0) {
+            throw "Inno Setup compilation failed"
+          }
+          if (!(Test-Path "build\BreadWorks_setup_x64.exe")) {
+            throw "Inno Setup did not create the expected installer"
+          }
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: BreadWorks_setup_x64.exe
+          path: build/BreadWorks_setup_x64.exe
+          if-no-files-found: error
+          archive: false

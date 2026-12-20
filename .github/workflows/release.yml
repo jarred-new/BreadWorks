@@ -9,8 +9,8 @@ permissions:
   contents: read
 
 jobs:
-  build-windows:
-    uses: ./.github/workflows/build-windows.yml
+  build-installer:
+    uses: ./.github/workflows/build-installer.yml
     permissions:
       contents: read
 
@@ -21,7 +21,7 @@ jobs:
 
   publish:
     needs:
-      - build-windows
+      - build-installer
       - build-android
     runs-on: ubuntu-latest
     permissions:
@@ -41,10 +41,18 @@ jobs:
           path: release/android
           merge-multiple: true
 
+      - name: Download Windows installer
+        uses: actions/download-artifact@v8
+        with:
+          pattern: "BreadWorks_setup_x64.exe"
+          path: release/installer
+          merge-multiple: true
+
       - name: Prepare release assets
         shell: bash
         run: |
           test -f release/windows/BreadWorks-Windows-x64.zip
+          test -f release/installer/BreadWorks_setup_x64.exe
           apk="$(find release/android -maxdepth 1 -type f -name '*.apk' -print -quit)"
           if [ -z "$apk" ]; then
             echo "Android build did not produce an APK" >&2
@@ -61,6 +69,7 @@ jobs:
           version="${tag#v}"
           assets=(
             release/windows/BreadWorks-Windows-x64.zip
+            release/installer/BreadWorks_setup_x64.exe
             release/BreadWorks-Android-arm64-debug.apk
           )
           if gh release view "$tag" >/dev/null 2>&1; then
@@ -68,5 +77,5 @@ jobs:
           else
             gh release create "$tag" "${assets[@]}" \
               --title "BreadWorks $version" \
-              --notes "First stable release of BreadWorks. The Android APK is debug-signed and intended for direct installation, not Google Play."
+              --notes "First stable release of BreadWorks. The Android APK is debug-signed and intended for direct installation, not Google Play. Windows downloads include both the standalone ZIP and an Inno Setup installer."
           fi

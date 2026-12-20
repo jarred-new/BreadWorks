@@ -21,7 +21,8 @@ Verse retrieval requires an internet connection and uses
 ## Downloads
 
 Tagged releases are built for Windows x64 and Android arm64 by GitHub Actions.
-The Android APK is debug-signed for direct installation; it is not signed for
+Windows releases include a standalone ZIP and an Inno Setup installer. The
+Android APK is debug-signed for direct installation; it is not signed for
 Google Play distribution.
 
 ## Run from source
