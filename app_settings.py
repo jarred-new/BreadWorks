@@ -131,6 +131,13 @@ general_settings = json.dumps([
         ]
     },
     {
+        'type': 'string',
+        'title': 'Selected Random Book or Testament',
+        'desc': 'Select a random book or testament to display (e.g OT, NT, or MAT, MRK, etc.)',
+        'section': 'general',
+        'key': 'selected_random_book_testament'
+    },
+    {
         'type': 'title',
         'title': 'Carousel'
     },

@@ -22,7 +22,7 @@ import bibleapi
 #import bible_database
 import app_settings
 
-from requests import ConnectionError
+from requests import ConnectionError, HTTPError
 
 w = 800
 h = 600
@@ -44,6 +44,13 @@ class MainLayout(BoxLayout):
         self.b2_api.set_trans(trans)
         self.b3_api.set_trans(trans)
 
+    def set_random_book_testament(self, selector):
+        normalized_selector = bibleapi.normalize_book_selector(selector)
+        self.b1_api.set_book_selector(normalized_selector)
+        self.b2_api.set_book_selector(normalized_selector)
+        self.b3_api.set_book_selector(normalized_selector)
+        return normalized_selector
+
     def change_b1(self, trans_show):
         # Find the first VerseCard
         b1_card = self.ids.get("b1")
@@ -62,6 +69,16 @@ class MainLayout(BoxLayout):
             if b1_card:
                 b1_card.verse = "No WiFi/Mobile Data Connection"
                 b1_card.reference = "Please restart the app to try again..."
+            return
+        except HTTPError as exc:
+            Logger.error(
+                "Verse: selected book/testament is unavailable for this "
+                "translation: %s",
+                exc
+            )
+            if b1_card:
+                b1_card.verse = "No verse available for this selection"
+                b1_card.reference = "Try another book or Bible translation."
             return
             
         if b1_card:
@@ -91,6 +108,16 @@ class MainLayout(BoxLayout):
                 b2_card.verse = "No WiFi/Mobile Data Connection"
                 b2_card.reference = "Please restart the app to try again..."
             return
+        except HTTPError as exc:
+            Logger.error(
+                "Verse: selected book/testament is unavailable for this "
+                "translation: %s",
+                exc
+            )
+            if b2_card:
+                b2_card.verse = "No verse available for this selection"
+                b2_card.reference = "Try another book or Bible translation."
+            return
 
         if b2_card:
             global w, h
@@ -118,6 +145,16 @@ class MainLayout(BoxLayout):
             if b3_card:
                 b3_card.verse = "No WiFi/Mobile Data Connection"
                 b3_card.reference = "Please restart the app to try again..."
+            return
+        except HTTPError as exc:
+            Logger.error(
+                "Verse: selected book/testament is unavailable for this "
+                "translation: %s",
+                exc
+            )
+            if b3_card:
+                b3_card.verse = "No verse available for this selection"
+                b3_card.reference = "Try another book or Bible translation."
             return
             
         if b3_card:
@@ -301,6 +338,21 @@ class BreadWorksApp(App):
         root.change_trans(
             str(self.config.get('general', 'bible_translation'))
         )
+
+        selector_setting = 'selected_random_book_testament'
+        try:
+            normalized_selector = root.set_random_book_testament(
+                self.config.get('general', selector_setting)
+            )
+        except ValueError as exc:
+            Logger.error(
+                "Settings: invalid random book/testament selector (%s); "
+                "using all books",
+                exc
+            )
+            normalized_selector = root.set_random_book_testament("")
+        if self.config.get('general', selector_setting) != normalized_selector:
+            self.config.set('general', selector_setting, normalized_selector)
         
         root.change_b1(
             bool(self.config.getboolean('general', 'show_translation'))
@@ -345,6 +397,7 @@ class BreadWorksApp(App):
         config.setdefaults('general', {
             'show_translation': 1,
             'bible_translation': 'kjv',
+            'selected_random_book_testament': '',
             'loop_scroll': 1,
             'index_dots': 0,
             'scroll_direction': 'right'
@@ -396,6 +449,31 @@ class BreadWorksApp(App):
             self.root.change_b3(
                 bool(self.config.getboolean('general', 'show_translation'))
             )
+        elif key == 'selected_random_book_testament':
+            try:
+                normalized_selector = self.root.set_random_book_testament(
+                    str(value)
+                )
+            except ValueError as exc:
+                Logger.error(
+                    "Settings: invalid random book/testament selector: %s",
+                    exc
+                )
+                config.set(
+                    section,
+                    key,
+                    self.root.b1_api.book_selector
+                )
+                return
+
+            if normalized_selector != value:
+                config.set(section, key, normalized_selector)
+            trans_show = bool(
+                config.getboolean('general', 'show_translation')
+            )
+            self.root.change_b1(trans_show)
+            self.root.change_b2(trans_show)
+            self.root.change_b3(trans_show)
         
         # Appearance
         if key == 'text_size':
