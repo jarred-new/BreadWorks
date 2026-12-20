@@ -556,4 +556,5 @@ class BreadWorksApp(App):
             Logger.exception("Export: could not save Android image: %s", exc)
 
 if __name__ == "__main__":
-    BreadWorksApp().run()
+    if "--smoke-test" not in sys.argv[1:]:
+        BreadWorksApp().run()
