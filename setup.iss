@@ -30,6 +30,7 @@ ArchitecturesInstallIn64BitMode=x64compatible
 ; Uncomment the following line to run in non administrative install mode (install for current user only).
 ;PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
+LicenseFile=LICENSE.txt
 OutputDir=build
 OutputBaseFilename=BreadWorks_setup_x64
 SolidCompression=yes
