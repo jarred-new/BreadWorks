@@ -1,11 +1,22 @@
-<h1>BreadWorks</h1>
-<img src="assets/icon.png" alt="BreadWorks Logo" width="300" height="300">
+<p align="center">
+   <h1>BreadWorks</h1>
+   <img src="assets/icon.png" alt="BreadWorks Logo" width="300" height="300">
+</p>
+
+<p align="center">
+  <img alt="Github top language" src="https://img.shields.io/github/languages/top/jarred-new/BreadWorks?color=56BEB8">
+  <img alt="Github language count" src="https://img.shields.io/github/languages/count/jarred-new/BreadWorks?color=56BEB8">
+  <img alt="Repository size" src="https://img.shields.io/github/repo-size/jarred-new/BreadWorks?color=56BEB8">
+  <img alt="License" src="https://img.shields.io/github/license/jarred-new/BreadWorks?color=56BEB8">
+</p>
+
+## ❓️ What is BreadWorks?
 
 BreadWorks displays a carousel of Bible verses and lets you export the current
 verse card as a PNG image. It is built with Kivy and runs on Windows and
 Android.
 
-## Features
+## ✨️ Features
 
 - Three verse cards that can be browsed with the carousel.
 - Bible translation selection.
@@ -19,14 +30,14 @@ Android.
 Verse retrieval requires an internet connection and uses
 [bible-api.com](https://bible-api.com/).
 
-## Downloads
+## 📥 Downloads
 
 Tagged releases are built for Windows x64 and Android arm64 by GitHub Actions.
 Windows releases include a standalone ZIP and an Inno Setup installer. The
 Android APK is debug-signed for direct installation; it is not signed for
 Google Play distribution.
 
-## Run from source
+## ▶️ Run from source
 
 Use Python 3.11 and install the dependencies:
 
@@ -38,14 +49,17 @@ python main.py
 For Android, build the debug APK with Buildozer:
 
 ```bash
-buildozer android debug
+buildozer -v android debug
 ```
 
 See `buildozer.spec` and the Android GitHub Actions workflow for the Android
 SDK and build prerequisites.
 
-## Release
+## 🔖 Release
 
 Push a version tag such as `v1.0.0` to build both platform packages and publish
 them as GitHub release assets. The Windows ZIP contains the standalone
 distribution folder; extract it before running `BreadWorks.exe`.
+
+# 📝 License
+This app is licensed under the **MIT License**, for more details, [click here](LICENSE.txt)
