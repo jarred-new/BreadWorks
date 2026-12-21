@@ -51,7 +51,7 @@ jobs:
       - name: Prepare release assets
         shell: bash
         run: |
-          test -f release/windows/BreadWorks-Windows-x64.zip
+          test -f release/windows/BreadWorks.exe
           test -f release/installer/BreadWorks_setup_x64.exe
           apk="$(find release/android -maxdepth 1 -type f -name '*.apk' -print -quit)"
           if [ -z "$apk" ]; then
@@ -59,6 +59,7 @@ jobs:
             exit 1
           fi
           cp "$apk" release/BreadWorks-Android-arm64-debug.apk
+          (cd release/windows && zip -qr ../BreadWorks-Windows-x64.zip .)
 
       - name: Publish GitHub release
         env:
@@ -68,7 +69,7 @@ jobs:
           tag="${GITHUB_REF_NAME}"
           version="${tag#v}"
           assets=(
-            release/windows/BreadWorks-Windows-x64.zip
+            release/BreadWorks-Windows-x64.zip
             release/installer/BreadWorks_setup_x64.exe
             release/BreadWorks-Android-arm64-debug.apk
           )
